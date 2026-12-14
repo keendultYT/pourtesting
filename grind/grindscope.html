@@ -2198,7 +2198,7 @@ function exportChartPng(cfg, title, name, how) {
   const cv = document.createElement('canvas');
   drawChart(cv, cfg, {
     w: 1600, h: 900, dpr: 1, font: 20, lw: 3, title,
-    theme: { bg: '#ffffff', ink: '#101418', mute: '#5d6875', grid: '#e6e9ee' },
+    theme: (() => { const C = PNG_TH(); return { bg: C.bg, ink: C.ink, mute: C.mute, grid: C.grid }; })(),
   });
   cv.toBlob(b => downloadBlob(b, name, how), 'image/png');
 }
@@ -2950,11 +2950,17 @@ if (GD.ok()) GD.load().catch(() => { });    // 미리 불러둬야 버튼을 눌
 /* ---------- 분석 탭 버튼들 ---------- */
 $('#btnSave').onclick = saveRecord;
 // 결과 화면처럼 수치 카드 + 분포 그래프를 한 장으로 (세로형 1080px)
+function gAccDark(){try{const t=(document.getElementById('pourAcc')||{}).textContent||'',m=t.match(/--pt-hi:\s*(#[0-9a-f]{6})/i);return m?m[1].toLowerCase():'#ff8a1f';}catch(_){return '#ff8a1f';}}
+const PNG_TH = () => ({ bg: '#0b0d10', card: '#14171b', ink: '#eef1f5', mute: '#9aa3ae', accent: gAccDark(), line: 'rgba(238,241,245,.10)', grid: 'rgba(238,241,245,.08)', head: '#14171b' });
+function pngMark(g, x, y, C, FONT) {   // 작은 점 링 + POUR
+  for (let i = 0; i < 20; i++) { const a = -Math.PI / 2 + i * Math.PI / 10; g.beginPath(); g.arc(x + 16 + 15 * Math.cos(a), y + 16 + 15 * Math.sin(a), 2, 0, 7); g.fillStyle = C.accent; g.fill(); }
+  g.fillStyle = C.ink; g.font = `600 24px ${FONT}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('POUR', x + 44, y + 17); g.textBaseline = 'top';
+}
 function exportResultCard(how, src) {           // src {d, rec, mode}: 저장된 기록 하나를 카드 모양으로 (비교 탭에서 하나만 볼 때, 2.58)
   const mode = src ? src.mode : S.mode, R = src && src.rec;
   const st = src ? Core.stats(src.d, finesUm(), mode) : S.lastStats;
   const FONT = '"Pretendard",-apple-system,"Noto Sans KR",system-ui,sans-serif';
-  const C = { bg: '#ffffff', card: '#f4f5f7', ink: '#101418', mute: '#5d6875', accent: '#0f766e', line: '#dde1e7' };
+  const C = PNG_TH();
   const W = 1080, P = 48, GAP = 20, CH = 150, CW = (W - 2 * P - GAP) / 2;
   const chartH = 640;
   const items = resultItems(st, mode, !!R), rows = Math.ceil(items.length / 2);
@@ -2977,14 +2983,14 @@ function exportResultCard(how, src) {           // src {d, rec, mode}: 저장된
   const g = cv.getContext('2d');
   g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
   g.textBaseline = 'top'; g.textAlign = 'left';
-  g.fillStyle = C.mute; g.font = `600 26px ${FONT}`; g.fillText('Pour · 입자 분석 결과', P, P);
+  pngMark(g, P, P - 6, C, FONT); g.fillStyle = C.mute; g.font = `500 24px ${FONT}`; g.textAlign = 'right'; g.fillText('입자 분석 결과', W - P, P); g.textAlign = 'left';
   let y = yInfo;
   const KW = 170;
   for (const r of info) {
     const big = !!r[2], h = rowH(r);
     g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.moveTo(P, y + h - 1); g.lineTo(W - P, y + h - 1); g.stroke();
     g.fillStyle = C.mute; g.font = `${big ? 28 : 24}px ${FONT}`; g.fillText(r[0], P + 4, y + (big ? 18 : 11));
-    g.fillStyle = big ? C.ink : C.ink; g.font = `${big ? '700 46px' : '500 28px'} ${FONT}`;
+    g.fillStyle = C.ink; g.font = `${big ? '600 46px' : '500 28px'} ${FONT}`;
     g.fillText(r[1], P + KW, y + (big ? 8 : 8), W - 2 * P - KW);
     y += h;
   }
@@ -2995,8 +3001,8 @@ function exportResultCard(how, src) {           // src {d, rec, mode}: 저장된
   };
   items.forEach((it, i) => {
     const x = P + (i % 2) * (CW + GAP), y = yCards + Math.floor(i / 2) * (CH + GAP);
-    g.fillStyle = C.card; rr(x, y, CW, CH, 22); g.fill();
-    g.fillStyle = it.big ? C.accent : C.ink; g.font = `700 ${it.big ? 56 : 48}px ${FONT}`;
+    g.fillStyle = C.card; rr(x, y, CW, CH, 24); g.fill(); g.strokeStyle = C.line; g.lineWidth = 2; g.stroke();
+    g.fillStyle = it.big ? C.accent : C.ink; g.font = `600 ${it.big ? 56 : 48}px ${FONT}`;
     g.fillText(it.v, x + 28, y + 26, CW - 56);
     g.fillStyle = C.mute; g.font = `24px ${FONT}`; g.fillText(it.l, x + 28, y + CH - 50, CW - 56);
   });
@@ -3005,7 +3011,7 @@ function exportResultCard(how, src) {           // src {d, rec, mode}: 저장된
   const ch = document.createElement('canvas');
   drawChart(ch, R ? { series: [{ d: src.d, label: '' }], mode, kind: 'dist', bars: true, showCum: true } : singleCfg(), {
     w: W - 2 * P, h: chartH, dpr: 1, font: 22, lw: 3,
-    theme: { bg: C.bg, ink: C.ink, mute: C.mute, grid: '#e6e9ee' },
+    theme: { bg: C.bg, ink: C.ink, mute: C.mute, grid: C.grid },
   });
   g.drawImage(ch, P, yChart);
   g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.moveTo(P, H - 60); g.lineTo(W - P, H - 60); g.stroke();
@@ -3030,7 +3036,7 @@ function pngCmp(how) {
   const rows = cfg.focus ? [cfg.focus] : ser;
   if (rows.length === 1) { exportResultCard(how, { d: rows[0].d, rec: rows[0].rec, mode: S.cmpMode }); return; }   // 하나만이면 카드 모양 (2.58)
   const FONT = '"Pretendard",-apple-system,"Noto Sans KR",system-ui,sans-serif';
-  const C = { bg: '#ffffff', ink: '#101418', mute: '#5d6875', line: '#dde1e7', head: '#f4f5f7' };
+  const C = PNG_TH();
   const W = 1600, P = 40, chartH = 820, RH = 56, HH = 52;
   const fu = finesUm(), BL = { vol: '부피', area: '면적', num: '개수' }[S.cmpMode];
   const title = cfg.focus ? (metaLabel(cfg.focus.rec) || '입자 분포') : '그라인더 입자 분포 비교';
@@ -3044,18 +3050,18 @@ function pngCmp(how) {
   const g = cv.getContext('2d');
   g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
   g.textBaseline = 'top'; g.textAlign = 'left';
-  g.fillStyle = C.ink; g.font = `700 40px ${FONT}`; g.fillText(title, P, P, W - 2 * P - 360);
+  pngMark(g, P, P - 4, C, FONT); g.fillStyle = C.ink; g.font = `600 36px ${FONT}`; g.fillText(title, P + 140, P, W - 2 * P - 500);
   g.fillStyle = C.mute; g.font = `24px ${FONT}`; g.textAlign = 'right';
   g.fillText(`${BL} 기준 · µm · ${fmtDate(Date.now())}`, W - P, P + 12); g.textAlign = 'left';
   const ch = document.createElement('canvas');
-  drawChart(ch, cfg, { w: W - 2 * P, h: chartH, dpr: 1, font: 22, lw: 3, theme: { bg: C.bg, ink: C.ink, mute: C.mute, grid: '#e6e9ee' } });
+  drawChart(ch, cfg, { w: W - 2 * P, h: chartH, dpr: 1, font: 22, lw: 3, theme: { bg: C.bg, ink: C.ink, mute: C.mute, grid: C.grid } });
   g.drawImage(ch, P, yChart);
   // 표
   g.fillStyle = C.head; g.fillRect(P, yTab, W - 2 * P, HH);
   g.textBaseline = 'middle';
   let x = P;
   for (const c of cols) {
-    g.fillStyle = C.mute; g.font = `600 22px ${FONT}`; g.textAlign = c.n ? 'right' : 'left';
+    g.fillStyle = C.mute; g.font = `500 22px ${FONT}`; g.textAlign = c.n ? 'right' : 'left';
     g.fillText(c.h, c.n ? x + c.w - 12 : x + 10, yTab + HH / 2); x += c.w;
   }
   rows.forEach((s, i) => {
@@ -3066,7 +3072,7 @@ function pngCmp(how) {
     cols.forEach((c, j) => {
       if (j === 0) { g.fillStyle = s.color || PALETTE[i % PALETTE.length]; g.beginPath(); g.arc(xx + 17, y + RH / 2, 9, 0, 2 * Math.PI); g.fill(); }
       else {
-        g.fillStyle = C.ink; g.font = `${c.h === 'D50' ? '700' : '400'} 24px ${FONT}`; g.textAlign = c.n ? 'right' : 'left';
+        g.fillStyle = c.h === 'D50' ? C.accent : C.ink; g.font = `${c.h === 'D50' ? '600' : '500'} 24px ${FONT}`; g.textAlign = c.n ? 'right' : 'left';
         g.fillText(String(vals[j] == null || vals[j] === '' ? '–' : vals[j]), c.n ? xx + c.w - 12 : xx + 10, y + RH / 2, c.w - 18);
       }
       xx += c.w;
