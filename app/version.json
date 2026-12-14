@@ -1,0 +1,18 @@
+{
+ "phone": {
+  "code": 5,
+  "name": "0.5",
+  "url": "pour-phone-0.5.apk",
+  "sha256": "1649cca160c289f47a41e21dffe208812a2b8602559542576385f53860a93d8b",
+  "size": 5373588,
+  "notes": "자동 업데이트 · [BT] 알림 없앰"
+ },
+ "watch": {
+  "code": 17,
+  "name": "1.5",
+  "url": "pour-watch-1.5.apk",
+  "sha256": "db4f6b8eedc0e66c4fada57cd0acc44c65b7b9bea069a1606ba6ede3e9659922",
+  "size": 2202172,
+  "notes": "자동 업데이트"
+ }
+}
