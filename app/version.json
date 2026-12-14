@@ -1,18 +1,18 @@
 {
  "phone": {
-  "code": 5,
-  "name": "0.5",
-  "url": "pour-phone-0.5.apk",
-  "sha256": "1649cca160c289f47a41e21dffe208812a2b8602559542576385f53860a93d8b",
-  "size": 5373588,
-  "notes": "자동 업데이트 · [BT] 알림 없앰"
+  "code": 6,
+  "name": "0.6",
+  "url": "pour-phone-0.6.apk",
+  "sha256": "640bbd818ca99898755905a7741b657ee21159ca4ea5f860bebc9011f114dbe9",
+  "size": 5383265,
+  "notes": "새 아이콘"
  },
  "watch": {
-  "code": 17,
-  "name": "1.5",
-  "url": "pour-watch-1.5.apk",
-  "sha256": "db4f6b8eedc0e66c4fada57cd0acc44c65b7b9bea069a1606ba6ede3e9659922",
-  "size": 2202172,
-  "notes": "자동 업데이트"
+  "code": 18,
+  "name": "1.6",
+  "url": "pour-watch-1.6.apk",
+  "sha256": "6939b6bf29d0a3c80449a1d8bd6ed1fa2f76267348b3b18a5043f73952271a49",
+  "size": 2202168,
+  "notes": "자동 업데이트 시험"
  }
 }
