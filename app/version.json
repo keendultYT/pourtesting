@@ -1,11 +1,11 @@
 {
  "phone": {
-  "code": 7,
-  "name": "0.7",
-  "url": "pour-phone-0.7.apk",
-  "sha256": "0aaea03536665e8c39ad7e9612c707742f65b13ee6c69b408225387f3d0bc8c3",
-  "size": 5383465,
-  "notes": "앱을 열 때마다 새 버전 확인"
+  "code": 8,
+  "name": "0.8",
+  "url": "pour-phone-0.8.apk",
+  "sha256": "8abf6ab8b7291b54e15a84782de966be1a30b797d66db455a32853e53c20856b",
+  "size": 5384377,
+  "notes": "워치와 같이 쓸 때 저울 무게가 늦게 오던 것 줄임"
  },
  "watch": {
   "code": 19,
