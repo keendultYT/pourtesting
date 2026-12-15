@@ -8,11 +8,11 @@
   "notes": "타임모어 닷 무게 늦음 고침 (신호 크기 키움)"
  },
  "watch": {
-  "code": 19,
-  "name": "1.7",
-  "url": "pour-watch-1.7.apk",
-  "sha256": "1b637e279a1c1cf2b2f1eef652fb8c8cba41ab99618d26d7528e9f94515d804a",
-  "size": 2202600,
-  "notes": "버전 글자를 누르면 바로 업데이트 확인 · 앱을 열 때마다 확인"
+  "code": 20,
+  "name": "1.8",
+  "url": "pour-watch-1.8.apk",
+  "sha256": "559dd025d0c7b670417c1b91e12777ad3507843d8d6d910709be022f1dc7ca35",
+  "size": 2202252,
+  "notes": "연결 기다리는 화면을 새 아이콘·시작 화면으로"
  }
 }
