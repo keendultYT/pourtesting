@@ -1,11 +1,11 @@
 {
  "phone": {
-  "code": 9,
-  "name": "0.9",
-  "url": "pour-phone-0.9.apk",
-  "sha256": "5326fc97e37c7812bc598df710b6034bbf48acfb08c61ade29e0e2c227c8be1f",
-  "size": 5387649,
-  "notes": "화면 설정에 '업데이트 확인' 버튼 · 켜 둔 채로도 10분마다 새 버전 확인"
+  "code": 10,
+  "name": "0.10",
+  "url": "pour-phone-0.10.apk",
+  "sha256": "96ca1f4f65a4106c850aba148b2179abf803497a2dd70abc0016ad46608437cf",
+  "size": 5389281,
+  "notes": "타임모어 닷 무게 늦음 고침 (신호 크기 키움)"
  },
  "watch": {
   "code": 19,
