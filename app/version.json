@@ -1,11 +1,11 @@
 {
  "phone": {
-  "code": 10,
-  "name": "0.10",
-  "url": "pour-phone-0.10.apk",
-  "sha256": "96ca1f4f65a4106c850aba148b2179abf803497a2dd70abc0016ad46608437cf",
-  "size": 5389281,
-  "notes": "타임모어 닷 무게 늦음 고침 (신호 크기 키움)"
+  "code": 11,
+  "name": "0.11",
+  "url": "pour-phone-0.11.apk",
+  "sha256": "2ef136d3bec10db3dde15007049997c08411fa6c4a5186c5fa04b648b6a250af",
+  "size": 5393405,
+  "notes": "설치가 막히면 자동 차단 끄는 안내"
  },
  "watch": {
   "code": 20,
