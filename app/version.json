@@ -1,18 +1,18 @@
 {
  "phone": {
-  "code": 6,
-  "name": "0.6",
-  "url": "pour-phone-0.6.apk",
-  "sha256": "640bbd818ca99898755905a7741b657ee21159ca4ea5f860bebc9011f114dbe9",
-  "size": 5383265,
-  "notes": "새 아이콘"
+  "code": 7,
+  "name": "0.7",
+  "url": "pour-phone-0.7.apk",
+  "sha256": "0aaea03536665e8c39ad7e9612c707742f65b13ee6c69b408225387f3d0bc8c3",
+  "size": 5383465,
+  "notes": "앱을 열 때마다 새 버전 확인"
  },
  "watch": {
-  "code": 18,
-  "name": "1.6",
-  "url": "pour-watch-1.6.apk",
-  "sha256": "6939b6bf29d0a3c80449a1d8bd6ed1fa2f76267348b3b18a5043f73952271a49",
-  "size": 2202168,
-  "notes": "자동 업데이트 시험"
+  "code": 19,
+  "name": "1.7",
+  "url": "pour-watch-1.7.apk",
+  "sha256": "1b637e279a1c1cf2b2f1eef652fb8c8cba41ab99618d26d7528e9f94515d804a",
+  "size": 2202600,
+  "notes": "버전 글자를 누르면 바로 업데이트 확인 · 앱을 열 때마다 확인"
  }
 }
