@@ -1,11 +1,11 @@
 {
  "phone": {
-  "code": 11,
-  "name": "0.11",
-  "url": "pour-phone-0.11.apk",
-  "sha256": "2ef136d3bec10db3dde15007049997c08411fa6c4a5186c5fa04b648b6a250af",
-  "size": 5393405,
-  "notes": "설치가 막히면 자동 차단 끄는 안내"
+  "code": 12,
+  "name": "0.12",
+  "url": "pour-phone-0.12.apk",
+  "sha256": "2258b2e5f8354747d397407fdacafe81fe6bf78ed8f06ff60ccf09ae2eb1027b",
+  "size": 5402789,
+  "notes": "앱 자체 시작 화면 (켜자마자 Pour 로고, 검은 화면 없음)"
  },
  "watch": {
   "code": 20,
