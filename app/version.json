@@ -1,11 +1,11 @@
 {
  "phone": {
-  "code": 12,
-  "name": "0.12",
-  "url": "pour-phone-0.12.apk",
-  "sha256": "2258b2e5f8354747d397407fdacafe81fe6bf78ed8f06ff60ccf09ae2eb1027b",
-  "size": 5402789,
-  "notes": "앱 자체 시작 화면 (켜자마자 Pour 로고, 검은 화면 없음)"
+  "code": 13,
+  "name": "0.13",
+  "url": "pour-phone-0.13.apk",
+  "sha256": "0a72549f6b4aec3eeb2947876ad56575102b5d09b53076af37acf7861771507f",
+  "size": 7395186,
+  "notes": "구글 드라이브 백업이 앱 안에서 돼요"
  },
  "watch": {
   "code": 20,
