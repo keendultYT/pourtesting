@@ -331,7 +331,11 @@ header.ttlh h1.gtt{margin:0;font-size:clamp(22px,7.4vw,29px);font-weight:700;let
 html.pro .probtn{border-color:var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
 html.pro .probtn em{opacity:1}
 @media (max-width:370px){.swc span{display:none}.swc{padding:0 9px}}
-@media (min-width:700px) and (min-height:540px){html body .gbks{width:min(100%,1012px)}}   /* 3.93 넓은 화면: 아래 탭바를 본문(980px) 폭에 맞춤 */
+@media (min-width:700px) and (min-height:540px){   /* 3.94 넓은 화면: Pour 다른 화면(가운데 1100px)과 같은 폭·같은 왼쪽 끝 */
+  html body .gbks{width:min(100%,1100px)}
+  html body main,html body .segwrap,html body .status,html body .gsub{max-width:1100px}
+  html body header{padding-left:max(16px,calc((100vw - 1100px) / 2 + 16px));padding-right:max(16px,calc((100vw - 1100px) / 2 + 16px))}
+}
 .segwrap{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:none;padding:0;pointer-events:none}
 nav.tabs{pointer-events:auto;max-width:440px;margin:0 auto;display:flex;align-items:flex-end;gap:0;border-radius:0;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--panel) 95%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 nav.tabs button{flex:1;min-width:0;height:38px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:0;background:none;color:var(--mute);font:inherit;font-size:11px;font-weight:700;position:relative;padding:0;white-space:nowrap;cursor:pointer}
