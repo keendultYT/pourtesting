@@ -9,6 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* 3.90 레시피북 '화면 크기'(localStorage pour_zoom)를 같이 따름: 세로 폰에서 최대 폭 ÷ 320배, 크게는 그 절반쯤 */(function(){var m=document.querySelector('meta[name=viewport]');function fit(){var a=screen.width,b=screen.height,land=innerWidth>innerHeight,W=land?Math.max(a,b):Math.min(a,b),z=1,p="";if(matchMedia("(pointer:coarse)").matches&&!land&&W<700){var mx=W/320;try{p=localStorage.getItem("pour_zoom")||""}catch(e){}z=p==="2"?mx:p==="1"?1+(mx-1)/2:1}m.setAttribute("content",z>1.02?"width="+Math.round(W/z)+",viewport-fit=cover":"width=device-width,initial-scale=1,viewport-fit=cover")}fit();addEventListener("orientationchange",function(){setTimeout(fit,300)});addEventListener("storage",function(e){if(e.key==="pour_zoom")fit()});addEventListener("pageshow",fit)})()</script>
 <title>Pour · 입자 분석</title>
 <meta name="description" content="5, 4, 3, 2, 1 푸어 · 핸드드립 레시피북 · 기록 · 원두 · 입자 분석">
 <meta property="og:type" content="website">
