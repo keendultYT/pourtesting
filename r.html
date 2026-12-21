@@ -3,6 +3,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 짧은 주소 /r/번호 — 없는 경로라 404.html(이 파일 사본)로 열림 · 글꼴·링크가 사이트 처음 기준으로 잡히게 base를 둠 */
+(function(){var m=location.pathname.match(/^(.*\/)r\/([a-z0-9]{8,20})\/?$/);if(m)document.write('<base href="'+m[1]+'">');window.__rid=m?m[2]:'';window.__miss=!m&&!/\/r(\.html)?$/.test(location.pathname);})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pour 추출 기록</title>
 <meta name="description" content="Pour로 내린 핸드드립 추출 기록">
@@ -58,12 +61,13 @@ td.n{color:var(--t2)}
 <script>
 (function(){
   const API='https://pour-community.keendult.workers.dev';
-  const q=new URLSearchParams(location.search),w=q.get('w')||'',id=q.get('id')||'';   // 짧은 주소 r.html?id=… (w는 예전 주소)
+  const q=new URLSearchParams(location.search),w=q.get('w')||'',id=q.get('id')||window.__rid||'';   // 짧은 주소 r.html?id=… (w는 예전 주소)
   const beta=/^beta\./.test(location.hostname)||q.get('b')==='1';
   const m=document.getElementById('m');
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
   const fail=t=>{m.innerHTML=`<p class="msg">${esc(t)}</p><p class="foot"><a href="./">Pour 열기 ›</a></p>`;};
+  if(window.__miss&&!id){document.title='Pour';return fail('없는 페이지예요');}
   if((w&&!/^\d{4}-W\d{2}$/.test(w))||!/^[a-z0-9]{8,20}$/.test(id))return fail('기록 주소가 맞지 않아요');
   fetch(`${API}/entry?id=${encodeURIComponent(id)}${w?'&w='+encodeURIComponent(w):''}${beta?'&beta=1':''}`).then(r=>r.json()).then(o=>{
     if(!o||!o.entry)return fail(o&&o.message||'내려갔거나 없는 기록이에요');
