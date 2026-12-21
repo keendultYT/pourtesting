@@ -34,6 +34,12 @@ svg{display:block;width:100%;height:auto}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-top:6px}
 .leg i{display:inline-block;width:14px;height:0;border-top:2px solid var(--blue);vertical-align:middle;margin-right:5px}
 .leg i.t{border-top:2px dashed rgba(var(--ink),.45)}
+.leg i.f{border-top-color:var(--acc)}
+.gsvg{touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.rd{display:flex;flex-wrap:wrap;gap:4px 14px;min-height:42px;align-items:baseline;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.rd b{font-size:17px;font-weight:600}
+.rd small{font-size:12px;color:var(--sub);margin-left:3px}
+.rd .h{font-size:13px;color:var(--sub)}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th{font-size:12px;color:var(--sub);font-weight:500;text-align:right;padding:0 0 6px}
 th:first-child,td:first-child{text-align:left}
@@ -52,32 +58,54 @@ td.n{color:var(--t2)}
 <script>
 (function(){
   const API='https://pour-community.keendult.workers.dev';
-  const q=new URLSearchParams(location.search),w=q.get('w')||'',id=q.get('id')||'';
+  const q=new URLSearchParams(location.search),w=q.get('w')||'',id=q.get('id')||'';   // 짧은 주소 r.html?id=… (w는 예전 주소)
   const beta=/^beta\./.test(location.hostname)||q.get('b')==='1';
   const m=document.getElementById('m');
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
   const fail=t=>{m.innerHTML=`<p class="msg">${esc(t)}</p><p class="foot"><a href="./">Pour 열기 ›</a></p>`;};
-  if(!/^\d{4}-W\d{2}$/.test(w)||!/^[a-z0-9]{4,20}$/.test(id))return fail('기록 주소가 맞지 않아요');
-  fetch(`${API}/entry?w=${encodeURIComponent(w)}&id=${encodeURIComponent(id)}${beta?'&beta=1':''}`).then(r=>r.json()).then(o=>{
+  if((w&&!/^\d{4}-W\d{2}$/.test(w))||!/^[a-z0-9]{8,20}$/.test(id))return fail('기록 주소가 맞지 않아요');
+  fetch(`${API}/entry?id=${encodeURIComponent(id)}${w?'&w='+encodeURIComponent(w):''}${beta?'&beta=1':''}`).then(r=>r.json()).then(o=>{
     if(!o||!o.entry)return fail(o&&o.message||'내려갔거나 없는 기록이에요');
-    render(o.entry);
+    render(o.entry);scrub(o.entry);
   }).catch(()=>fail('기록을 불러오지 못했어요 · 인터넷 연결을 봐 주세요'));
 
+  /* 무게를 시간으로 이어 읽기 · 유량(g/s)은 앞뒤 0.75초 무게 차이 */
+  const wAt=(S,t)=>{if(t<=S[0][0])return S[0][1];for(let i=1;i<S.length;i++)if(S[i][0]>=t){const a=S[i-1],b=S[i],k=b[0]-a[0]?(t-a[0])/(b[0]-a[0]):0;return a[1]+(b[1]-a[1])*k;}return S[S.length-1][1];};
+  function flows(S){const end=S[S.length-1][0],F=[];for(let t=0;t<=end+0.01;t+=0.5){const a=Math.max(0,t-0.75),b=Math.min(end,t+0.75);F.push([t,b>a?Math.max(0,(wAt(S,b)-wAt(S,a))/(b-a)):0]);}
+    return F.map((p,i)=>{const n=F.slice(Math.max(0,i-1),i+2);return [p[0],n.reduce((x,q)=>x+q[1],0)/n.length];});}
+  let G=null;
   function chart(e){
-    const S=(e.samples||[]).filter(p=>Array.isArray(p)),st=e.steps||[];if(S.length<3)return '';
-    const W=520,H=210,pl=34,pr=8,pt=10,pb=24,T=Math.max(e.t||0,...S.map(p=>p[0]),...st.map(s=>s.at||0))*1.04||60;
+    const S=(e.samples||[]).filter(p=>Array.isArray(p)).sort((a,b)=>a[0]-b[0]),st=e.steps||[];if(S.length<3)return '';
+    const W=520,H=230,pl=34,pr=30,pt=10,pb=24,T=Math.max(e.t||0,...S.map(p=>p[0]),...st.map(s=>s.at||0))*1.04||60;
     const maxW=Math.max(e.total||0,...S.map(p=>p[1]),...st.map(s=>s.target||0))*1.08||100;
-    const X=t=>pl+(W-pl-pr)*t/T,Y=v=>pt+(H-pt-pb)*(1-Math.max(0,v)/maxW);
+    const F=flows(S),fTop=Math.max(4,Math.ceil(Math.max(...F.map(p=>p[1]))/2)*2);
+    const X=t=>pl+(W-pl-pr)*t/T,Y=v=>pt+(H-pt-pb)*(1-Math.max(0,v)/maxW),YF=v=>pt+(H-pt-pb)*(1-Math.min(v,fTop)/fTop);
+    G={S,F,st,T,W,H,pl,pr,pt,pb,X,Y,YF,e};
     let tg='';if(st.length){let d=`M${X(0)},${Y(0)}`;st.forEach((s,i)=>{const nx=i+1<st.length?st[i+1].at:T;d+=` L${X(s.at||0)},${Y(i?st[i-1].target:0)} L${X((s.at||0)+0.01)},${Y(s.target)} L${X(nx)},${Y(s.target)}`;});tg=`<path d="${d}" fill="none" stroke="rgba(var(--ink),.45)" stroke-width="1.5" stroke-dasharray="5 4"/>`;}
     const line=S.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+    const fl=F.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+YF(p[1]).toFixed(1)).join(' ');
     let ax='';for(let t=60;t<T;t+=60)ax+=`<line x1="${X(t)}" y1="${pt}" x2="${X(t)}" y2="${H-pb}" stroke="rgba(var(--ink),.12)"/><text x="${X(t)}" y="${H-6}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${t/60}:00</text>`;
     const top=Math.round(e.total||e.w||0);
-    ax+=`<text x="${pl-6}" y="${Y(top)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${top}g</text><line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="rgba(var(--ink),.25)"/>`;
-    return `<div class="card"><p class="lbl">무게 곡선</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="추출 무게 곡선" style="color:var(--t1)">${ax}${tg}<path d="${line}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg><div class="leg"><span><i></i>내 추출</span>${tg?'<span><i class="t"></i>목표</span>':''}</div></div>`;
+    ax+=`<text x="${pl-6}" y="${Y(top)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${top}g</text><text x="${W-pr+5}" y="${YF(fTop)+4}" font-size="11" fill="var(--acc)" opacity=".85">${fTop}</text><text x="${W-pr+5}" y="${YF(0)+4}" font-size="11" fill="var(--acc)" opacity=".85">0</text><line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="rgba(var(--ink),.25)"/>`;
+    return `<div class="card"><p class="lbl">무게 곡선</p><div class="rd" id="rd"><span class="h">그래프를 누르거나 옆으로 끌면 그때의 무게·유량이 나와요</span></div><svg class="gsvg" id="gs" viewBox="0 0 ${W} ${H}" role="img" aria-label="추출 무게 곡선" style="color:var(--t1)">${ax}${tg}<path d="${fl}" fill="none" stroke="var(--acc)" stroke-width="1.4" opacity=".7" stroke-linejoin="round"/><path d="${line}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/><g id="cur" style="display:none"><line id="cl" y1="${pt}" y2="${H-pb}" stroke="rgba(var(--ink),.55)" stroke-width="1"/><circle id="cw" r="4.5" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/><circle id="cf" r="3.5" fill="var(--acc)" stroke="var(--card)" stroke-width="1.5"/></g></svg><div class="leg"><span><i></i>무게</span><span><i class="f"></i>유량 g/s</span>${tg?'<span><i class="t"></i>목표</span>':''}</div></div>`;
+  }
+  function scrub(){
+    const sv=document.getElementById('gs');if(!sv||!G)return;
+    const rd=document.getElementById('rd'),cur=document.getElementById('cur');
+    const show=t=>{const g=G;t=Math.max(0,Math.min(g.S[g.S.length-1][0],t));const w=wAt(g.S,t),fp=g.F[Math.min(g.F.length-1,Math.round(t/0.5))],f=fp?fp[1]:0;
+      let si=-1;g.st.forEach((s,i)=>{if((s.startT!=null?s.startT:s.at||0)<=t)si=i;});const s=si>=0?g.st[si]:null;
+      cur.style.display='';const x=g.X(t);document.getElementById('cl').setAttribute('x1',x);document.getElementById('cl').setAttribute('x2',x);
+      const cw=document.getElementById('cw');cw.setAttribute('cx',x);cw.setAttribute('cy',g.Y(w));const cf=document.getElementById('cf');cf.setAttribute('cx',x);cf.setAttribute('cy',g.YF(f));
+      rd.innerHTML=`<span><b>${mmss(t)}</b></span><span><b>${Math.round(w)}</b><small>g</small></span><span><b>${f.toFixed(1)}</b><small>g/s</small></span>${s?`<span class="h">${esc(s.name)} · 목표 ${Math.round(s.target)}g</span>`:''}`;};
+    const at=ev=>{const r=sv.getBoundingClientRect(),vx=(ev.clientX-r.left)/r.width*G.W;return (vx-G.pl)/(G.W-G.pl-G.pr)*G.T;};
+    let down=false;
+    sv.addEventListener('pointerdown',ev=>{down=true;try{sv.setPointerCapture(ev.pointerId);}catch(_){}show(at(ev));});
+    sv.addEventListener('pointermove',ev=>{if(down||ev.pointerType==='mouse')show(at(ev));});
+    const up=()=>{down=false;};sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
   }
   function render(e){
-    const dt=new Date(e.at),when=`${dt.getFullYear()}.${dt.getMonth()+1}.${dt.getDate()} · ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+    const dt=new Date(e.brewAt||e.at),when=`${dt.getFullYear()}.${dt.getMonth()+1}.${dt.getDate()} · ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
     const total=Math.round(e.total||e.w||0),ratio=e.dose?(e.w/e.dose).toFixed(1):'';
     document.title=`${e.bean?e.bean+' · ':''}${e.name} · Pour`;
     const nums=[['원두 → 물',`${+e.dose}g → ${total}g`],['비율',ratio?'1:'+ratio:''],['시간',mmss(e.t)],['물 온도',e.temp?e.temp+'℃':''],['분쇄도',[e.grinder,e.setting].filter(Boolean).join(' ')],['드리퍼',e.dripper||'']].filter(x=>x[1]);
