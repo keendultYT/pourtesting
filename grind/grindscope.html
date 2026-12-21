@@ -3624,9 +3624,12 @@ $('#proTog').onclick = () => applyPro(!isPro(), true);
 // 레시피북과 같은 토글: 다른 쪽에서 바꾸고 돌아오면 맞춤
 window.addEventListener('storage', e => { if (e.key === 'gs_pro' && (e.newValue === '1') !== isPro()) applyPro(e.newValue === '1', 'sync'); });
 window.addEventListener('pageshow', () => { const on = lsGet('gs_pro', '0') === '1'; if (on !== isPro()) applyPro(on, 'sync'); });
-function syncScheme() { const d = document.documentElement, c = lsGet('pour_scheme', ''); if (c === 'dark' || c === 'light') { d.dataset.cs = c; d.dataset.theme = c; } else { delete d.dataset.cs; delete d.dataset.theme; } }
+/* 4.11 Pour 안(EMB)에서는 브라우저가 폰 밝기를 다르게 알려 줄 수 있어(바깥 color-scheme을 물려받음), 바깥과 다르면 바깥 밝기를 따름 */
+const pLight = () => { try { return parent.matchMedia('(prefers-color-scheme: light)'); } catch (e) { return null; } };
+function syncScheme() { const d = document.documentElement; let c = lsGet('pour_scheme', ''); if (EMB && c !== 'dark' && c !== 'light') { const m = pLight(); if (m && m.matches !== matchMedia('(prefers-color-scheme: light)').matches) c = m.matches ? 'light' : 'dark'; } if (c === 'dark' || c === 'light') { d.dataset.cs = c; d.dataset.theme = c; } else { delete d.dataset.cs; delete d.dataset.theme; } }
 window.addEventListener('storage', e => { if (e.key === 'pour_scheme') { syncScheme(); drawSingle(); } });
 window.addEventListener('pageshow', () => { syncScheme(); });
+if (EMB) { syncScheme(); const m = pLight(); if (m && m.addEventListener) m.addEventListener('change', () => setTimeout(() => { syncScheme(); drawSingle(); }, 60)); }
 function renderGuide() {
   const g = $('#guide'); if (!g) return;
   const cal = !!sheetCal(), s1 = cal || lsGet('gs_sheet_printed', '') === '1', s3 = S.records.some(r => r.method === 'sheet');
