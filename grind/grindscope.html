@@ -4064,7 +4064,7 @@ if (!EMB) {
     if (done) { try { history.pushState({ pg: 1 }, ''); } catch (e) { } } else history.back();
   });
 } else {
-  window.__gsBack = gsBack;
+  window.__gsBack = gsBack; window.__gsBusy = () => !!S.full;   // 4.12 사진을 연 상태면 Pour가 스스로 새로 열지 않음
   /* 다시 보일 때: 레시피북에서 바뀐 테마·보기·원두·그라인더·기록만 맞춤 (하던 분석은 그대로) */
   window.__gsShow = async () => {
     const pro = lsGet('gs_pro', '0') === '1'; if (pro !== isPro()) applyPro(pro, 'sync');
