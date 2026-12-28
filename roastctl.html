@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- Pour 로스터 조절 확인 — 제작: 킨덜트 (Keendult) · youtube.com/@keendult · © 2026 · 무단 수정·복제·재배포 금지 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
+<title>로스터 조절 확인</title>
+<style>
+@font-face{font-family:Pretendard;src:url(fonts/pretendard.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#0b0d10;--card:#14171b;--well:#1b1e23;--line:rgba(255,255,255,.1);--txt:#f2efe9;--t2:rgba(242,239,233,.66);--sub:rgba(242,239,233,.45);--acc:#ff8a1f;--teal:#3ccfb4;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);touch-action:manipulation}
+body{margin:0 auto;max-width:640px;padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));background:var(--bg);color:var(--txt);font:15px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--t2);font-size:13px;margin:0 0 14px}
+ol{margin:0 0 14px;padding-left:20px;color:var(--t2);font-size:14px}
+ol b{color:var(--txt);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+button{font:inherit;font-size:14px;font-weight:600;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#14171c;flex:1}
+button:disabled{opacity:.4}
+input{font:inherit;width:100%;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--txt);padding:0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.k{font-size:12px;color:var(--sub)}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums}
+.st{font-size:13px;color:var(--t2)}
+.st.on{color:var(--teal)}.st.bad{color:var(--bad)}
+#info{font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--t2);white-space:pre-wrap;word-break:break-all;margin:0}
+#log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--well);border-radius:10px;padding:8px 10px;max-height:52vh;overflow:auto;white-space:pre;margin:0}
+#log .w{color:var(--teal)}#log .c{color:var(--sub)}#log .n{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a2e35;color:var(--txt);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.foot{margin-top:20px;font-size:12px;color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .card{margin:0}
+.two b{display:block;font-size:34px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
+.two button{width:100%;margin-top:8px;padding:0 6px}
+#g{display:block;width:100%;height:120px}
+textarea{font:inherit;width:100%;height:72px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--txt);padding:10px 12px;resize:vertical;margin-top:8px}
+details{margin:14px 0}summary{color:var(--t2);font-size:14px;cursor:pointer;padding:10px 0}
+#log{max-height:34vh}
+#bSend{flex:1 0 100%}.row #bCopy,.row #bSave{flex:1}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.cells span{background:var(--well);border-radius:8px;padding:6px 8px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.cells small{display:block;font-size:12px;font-weight:400;color:var(--t2)}
+.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.marks button{padding:0 4px}
+.steps{display:grid;gap:8px;margin:8px 0}.steps button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;height:auto;min-height:48px;padding:8px 14px}.steps em{font-style:normal;font-size:13px;color:var(--t2);text-align:right}.steps .ok em{color:var(--teal)}.steps .no em{color:var(--bad)}
+#bStop{width:100%;height:52px;background:#c8322b;border-color:#c8322b;color:#fff;font-size:16px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<h1>로스터 조절 확인</h1>
+<p class="sub">앱에서 보낸 팬과 화력 명령을 로스터가 알아듣는지 보는 페이지예요. <b>버튼을 누르면 로스터가 실제로 움직여요.</b></p>
+<ol>
+ <li><b>원두 없이</b>, 로스터 옆에서 해 주세요. HiBean은 완전히 닫아요</li>
+ <li><b>로스터 연결</b> 뒤 아래 버튼을 <b>1번부터 차례로</b> 눌러요. 결과가 나온 다음 넘어가요</li>
+ <li>화력은 20으로 10초만 켜졌다가 저절로 꺼져요</li>
+ <li>이상하면 <b>화력 끄기</b>를 누르고, 안 되면 기기 다이얼로 0까지 내려 주세요</li>
+ <li>다 했으면 <b>결과 복사</b>를 눌러 붙여 주세요</li>
+</ol>
+<div class="card"><div class="k">받은 신호</div><div class="big"><b id="cnt">0</b><span class="st" id="st">연결 전</span></div><div class="st" id="last" style="word-break:break-all"></div></div>
+<div class="row"><button class="main" id="bCon">로스터 연결</button></div>
+<div class="card"><div class="k">지금 오는 숫자</div><div class="cells" id="cells">–</div></div>
+<div class="card"><div class="k">앱에서 조절해 보기</div><div class="steps" id="steps"></div>
+<button id="bStop">화력 끄기</button><div class="st" id="cmdSt" role="status">로스터를 연결하면 켜져요</div></div>
+<div class="card">
+ <div class="k">쓰는 로스터</div>
+ <input id="model" maxlength="60" value="Buu 4.0" autocomplete="off" aria-label="쓰는 로스터">
+ <textarea id="memo" maxlength="300" placeholder="연결을 끊었을 때 팬이 계속 돌았는지, 이상했던 점" aria-label="메모"></textarea>
+</div>
+<div class="row"><button class="main" id="bSend">결과 보내기</button><button id="bCopy">결과 복사</button><button id="bSave">파일로 저장</button></div>
+<div class="st" id="sendSt">보내는 것: 기기 이름 · 로스터 · 메모 · 받은 신호 · 브라우저 종류. 내 이름이나 위치는 안 보내요.</div>
+<details open><summary>자세한 신호 보기</summary><pre id="info">–</pre><pre id="log"></pre></details>
+<p class="foot">제작 킨덜트</p>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),U=u=>typeof u==='number'?'0000'+u.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb':u;
+const short=u=>{const m=/^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/.exec(u);return m?m[1].toUpperCase():u;};
+// 웹은 여기 적힌 서비스만 볼 수 있음. 앞은 HiBean 호환 펌웨어의 공개 문서에 나온 것, 뒤는 흔한 시리얼 통로
+const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const SVCS=[NUS,0xffe0,0xffe5,0xfff0,0xff00,0xff10,0xffb0,0xffc0,0xffd0,0xfee0,0xfee7,0xae00,0xae30,0xabf0,0x00ff,0x00ee,0x1910,0x18f0,0x180a,0x180f,'49535343-fe7d-4ae5-8fa9-9fafd205e455','e7810a71-73ae-499d-8c15-faa9aef0c3f2','4fafc201-1fb5-459e-8fcc-c5c9c331914b'].map(U);
+let dev=null,rx=null,info=[],L=[],N=0,ask=0,t0=performance.now();
+const now=()=>(performance.now()-t0)/1000,hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+const txt=b=>b.length&&b.every(x=>x>=32&&x<127||x===13||x===10)?new TextDecoder().decode(b).trim():'';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400);}
+function st(m,c){$('st').textContent=m;$('st').className='st'+(c?' '+c:'');}
+const note=m=>{info.push(m);$('info').textContent=info.join('\n');},mark=m=>{L.push({t:now(),m});render();};
+const line=l=>l.m?`${l.t.toFixed(2)} # ${l.m}`:`${l.t.toFixed(1)} ${l.s?'"'+l.s+'"':l.ch+' '+l.h}${l.n>1?' x'+l.n:''}`;
+function render(){$('cnt').textContent=N;$('log').textContent=L.slice(-120).map(line).join('\n');}
+let lastS='',lastCh='',lastT=0;
+function onData(ch,b){N++;const h=hex(b),s=txt(b),p=L[L.length-1];
+  if(s&&s===lastS&&ch!==lastCh&&now()-lastT<.5){$('cnt').textContent=N;return;}   // 두 통로로 같은 줄이 옴: 한 번만 적음
+  lastS=s;lastCh=ch;lastT=now();const f=s.split(',');if(f.length===8&&f.every(x=>x!==''&&isFinite(x))){tel={t:now(),a:+f[1],b:+f[2],heat:+f[5],fan:+f[6]};watch();}if(f.length>2)$('cells').innerHTML=f.map((v,i)=>`<span><small>${i+1}번째</small>${v.replace(/[^\d.\-]/g,'')}</span>`).join('');$('last').textContent=s||h;
+  if(p&&p.h===h&&p.ch===ch)p.n++;else L.push({t:now(),ch,h,s,n:1});if(L.length>6000)L.splice(0,1000);render();}
+async function connect(){
+  const bt=navigator.bluetooth;if(!bt){toast(/iPhone|iPad/.test(navigator.userAgent)?'아이폰은 Bluefy 브라우저에서 열어 주세요':'안드로이드 폰의 크롬에서 열어 주세요');return;}
+  if(dev&&dev.gatt.connected){dev.gatt.disconnect();return;}
+  let step='기기 고르기';
+  try{
+    const d=await bt.requestDevice({acceptAllDevices:true,optionalServices:SVCS});$('bCon').disabled=true;dev=d;rx=null;info=[];note('이름: '+(d.name||'(이름 없음)'));
+    if(!d._l){d._l=1;d.addEventListener('gattserverdisconnected',()=>{if(dev!==d)return;rx=null;tel=null;const hot=heatOn;heatOn=0;offAt=0;if(busy){res(busy.i,'끊김','no');busy=null;}mark('끊김');able();if(hot)say('화력이 켜진 채 끊겼어요. 기기 다이얼로 화력을 0까지 내려 주세요','bad');st('연결이 끊겼어요','bad');$('bCon').textContent='로스터 연결';});}
+    step='연결';st('연결 중…');const srv=await d.gatt.connect();mark('연결됨');
+    step='신호 찾기';let list=[];try{list=await srv.getPrimaryServices();}catch(e){if(e.name!=='NotFoundError')throw e;}
+    let subs=0;for(const s of list){note('서비스 '+short(s.uuid));let cs=[];try{cs=await s.getCharacteristics();}catch(e){note('  못 읽음: '+e.message);continue;}
+      for(const c of cs){const p=c.properties,cid=short(c.uuid);let x='';
+        if(p.read&&/^2A(24|26|27|28|29)$/.test(cid))try{const v=await c.readValue();x=' = '+new TextDecoder().decode(v).replace(/\0+$/,'');}catch(_){}
+        note(`  ${cid} [${['read','write','writeWithoutResponse','notify','indicate'].filter(q=>p[q]).join(' ')}]${x}`);
+        if(s.uuid===NUS&&c.uuid===RX)rx=c;
+        if(p.notify||p.indicate)try{c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;onData(cid.slice(0,8),new Uint8Array(v.buffer,v.byteOffset,v.byteLength));});await c.startNotifications();subs++;}catch(e){note('    알림 못 켬: '+e.message);}}}
+    if(d.gatt.connected){$('bCon').textContent='끊기';
+      if(!list.length){st('연결됐는데 아는 통로가 없어요. 이대로 결과 보내기를 눌러 주세요','bad');note('아는 서비스 없음');}
+      else st(rx?'연결됐어요. 1번부터 눌러 보세요':subs?'연결됐어요. 신호를 기다리는 중이에요':'연결됐는데 신호 통로가 없어요. 결과를 보내 주세요','on');}
+  }catch(e){if(e&&e.name==='NotFoundError'&&step==='기기 고르기')toast('고르지 않고 닫았어요');
+    else{st(step+'에서 멈췄어요. 이대로 결과 보내기를 눌러 주세요','bad');note(`오류(${step}): ${e&&e.name} ${e&&e.message}`);try{dev.gatt.disconnect();}catch(_){}}}
+  $('bCon').disabled=false;
+}
+/* 조절. 화력을 켜는 명령은 '화력 20' 하나, 팬이 도는 걸 숫자로 확인했을 때만. 켜져 있는 동안 1초마다 지켜봄 */
+let tel=null,heatOn=0,offAt=0,offTry=0,busy=null,q=Promise.resolve();
+const enc=new TextEncoder(),fresh=()=>tel&&now()-tel.t<3;
+function write(m){const c=rx;return q=q.catch(()=>{}).then(async()=>{if(!c||c!==rx)throw new Error('연결 끊김');mark('보냄: '+m);const u=enc.encode(m+'\n');await(c.properties.write?c.writeValueWithResponse(u):c.writeValueWithoutResponse(u));});}
+const say=(m,c)=>{$('cmdSt').textContent=m;$('cmdSt').className='st'+(c?' '+c:'');};
+async function heatOff(why){heatOn=0;offAt=now();offTry++;mark('화력 끄기: '+why);try{await write('OT1;0');}catch(e){say('화력 끄기를 못 보냈어요. 기기 다이얼로 화력을 0까지 내려 주세요','bad');}}
+const STEPS=[
+ {n:'1. 팬 60',c:'OT2;60',k:'fan',v:60},{n:'2. 팬 80',c:'OT2;80',k:'fan',v:80},
+ {n:'3. 화력 20 (10초)',c:'OT1;20',k:'heat',v:20,ok:()=>tel.fan>=70&&tel.a<60&&tel.b<60,no:'팬이 70 이상이고 60℃ 아래일 때만 켜져요'},
+ {n:'4. 배출 (팬 100)',c:'OT2;100',k:'fan',v:100,ok:()=>tel.heat===0,no:'화력이 0일 때만 돼요'},
+ {n:'5. 팬 40으로 두고 연결 끊기',c:'OT2;40',k:'fan',v:40,ok:()=>tel.heat===0&&tel.a<45&&tel.b<45,no:'화력이 0이고 45℃ 아래로 식은 다음에 돼요',end:1},
+ {n:'6. 팬 끄기 (다시 연결한 뒤)',c:'OT2;0',k:'fan',v:0,ok:()=>tel.heat===0&&tel.a<45&&tel.b<45,no:'화력이 0이고 45℃ 아래로 식은 다음에 돼요'}];
+$('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" disabled><span>${s.n}</span><em></em></button>`).join('');
+const btn=i=>$('steps').children[i],res=(i,m,c)=>{btn(i).className=c||'';btn(i).lastChild.textContent=m;};
+function able(){const on=!!rx&&fresh();for(let i=0;i<STEPS.length;i++)btn(i).disabled=!on||!!busy;}
+$('steps').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;const i=+b.dataset.i,s=STEPS[i];if(!rx||!fresh()){say('신호가 들어오지 않아 보내지 않았어요','bad');return;}
+  if(s.ok&&!s.ok()){say(s.no,'bad');return;}
+  busy={i,s,t:now(),from:tel[s.k]};res(i,'확인 중');able();say(`${s.c} 보냄 (지금 ${tel[s.k]})`);
+  if(s.k==='heat'){heatOn=now();offTry=0;}
+  try{await write(s.c);}catch(x){res(i,'못 보냄','no');note('보내기 실패: '+x.message);busy=null;if(s.k==='heat')heatOff('보내기 실패');able();}};
+$('bStop').onclick=()=>{offTry=0;heatOff('직접 누름');say('화력 끄기를 보냈어요');};
+function watch(){   // 값이 올 때마다 + 1초마다
+  if(tel){
+    if(busy){const s=busy.s,v=tel[s.k],i=busy.i;if(Math.abs(v-s.v)<=1&&tel.t>busy.t){res(i,busy.from===s.v?'원래 그 값이었어요':`${s.v}까지 갔어요 (${(tel.t-busy.t).toFixed(0)}초)`,'ok');mark(`결과: ${s.c} → ${v}`);busy=null;say('알아들었어요','on');if(s.end)setTimeout(()=>{mark('일부러 끊음');say('끊었어요. 팬이 계속 도는지, 멈추는지 보고 메모에 적어 주세요');try{dev.gatt.disconnect();}catch(_){}},1500);}
+      else if(now()-busy.t>30||s.k==='heat'&&now()-busy.t>8){res(i,`${v}에서 그대로예요`,'no');mark(`결과: ${s.c} → ${v} (안 바뀜)`);busy=null;say('반응이 없어요. 이대로 결과를 보내 주세요','bad');if(s.k==='heat')heatOff('반응 없음');}}
+    if(heatOn){if(now()-heatOn>10)heatOff('10초 지남');else if(!fresh())heatOff('신호 없음');else if(tel.fan<60)heatOff('팬 약함');else if(tel.a>90||tel.b>90)heatOff('뜨거움');else if(tel.heat>25)heatOff('화력이 시킨 것보다 높음');}
+    else if(offAt&&tel.heat>0&&tel.t>offAt+3&&rx){if(offTry<4)heatOff('아직 '+tel.heat);say('화력이 안 꺼져요. 기기 다이얼로 0까지 내려 주세요','bad');}
+    else if(offAt&&tel.heat===0&&tel.t>offAt){offAt=0;mark('화력 0 확인');say('화력이 꺼졌어요','on');}
+  }able();}
+setInterval(watch,1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&heatOn)heatOff('화면이 꺼짐');});
+addEventListener('pagehide',()=>{if(heatOn)heatOff('페이지 닫힘');});
+let wl=null;const wake=async()=>{try{if(!document.hidden&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');}catch(_){}};document.addEventListener('visibilitychange',()=>{if(wl)wake();});
+function report(max){const head=['[로스터 조절 확인]','로스터: '+($('model').value.trim()||'(안 적음)'),'메모: '+($('memo').value.trim()||'(없음)'),'시간: '+new Date().toLocaleString('ko-KR'),'브라우저: '+navigator.userAgent,`받은 신호: ${N}개`,'',...info,''];
+  let R=L.slice(),T=[...head,...R.map(line)].join('\n');while(max&&new TextEncoder().encode(T).length>max&&R.length>20){R=[...R.slice(0,20),...R.slice(20).filter((l,i)=>l.m||i%2===0)];T=[...head,'(길어서 솎음)',...R.map(line)].join('\n');}return T;}
+async function copy(){const t=report();try{await navigator.clipboard.writeText(t);toast('복사했어요. 붙여 넣어 보내 주세요');}
+  catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}toast(ok?'복사했어요. 붙여 넣어 보내 주세요':'복사가 안 돼요. 파일로 저장해 주세요');a.remove();}}
+async function send(){
+  if(!info.length){toast('먼저 로스터를 연결해 주세요');return;}
+  const b=$('bSend');b.disabled=true;$('sendSt').textContent='보내는 중…';
+  try{const r=await fetch('https://pour-community.keendult.workers.dev/scale-report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:('로스터조절 '+$('model').value.trim()).trim(),name:(dev&&dev.name)||'',ua:navigator.userAgent,text:report(60000)})}),j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){$('sendSt').textContent=`보냈어요 (번호 ${j.id||'–'}). 고마워요!`;toast('보냈어요');}else $('sendSt').textContent=`보내지 못했어요: ${j.message||'오류 '+r.status}. 결과 복사로 보내 주세요`;
+  }catch(_){$('sendSt').textContent='보내지 못했어요. 인터넷을 확인하거나 결과 복사로 보내 주세요';}
+  b.disabled=false;
+}
+$('bCon').onclick=()=>{wake();if(heatOn){say('먼저 화력을 꺼 주세요','bad');return;}connect();};$('bSend').onclick=send;$('bCopy').onclick=copy;
+$('bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/plain'}));a.download='roaster-control.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+</script>
+</body>
+</html>
