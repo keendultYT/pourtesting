@@ -44,7 +44,7 @@ details{margin:14px 0}summary{color:var(--t2);font-size:14px;cursor:pointer;padd
 #bSend{flex:1 0 100%}.row #bCopy,.row #bSave{flex:1}
 .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.cells span{background:var(--well);border-radius:8px;padding:6px 8px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.cells small{display:block;font-size:12px;font-weight:400;color:var(--t2)}
 .marks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.marks button{padding:0 4px}
-.steps{display:grid;gap:8px;margin:8px 0}.steps button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;height:auto;min-height:48px;padding:8px 14px}.steps em{font-style:normal;font-size:13px;color:var(--t2);text-align:right}.steps .ok em{color:var(--teal)}.steps .no em{color:var(--bad)}
+.steps button:nth-child(n+7){order:-1;border-color:var(--acc)}.steps{display:grid;gap:8px;margin:8px 0}.steps button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;height:auto;min-height:48px;padding:8px 14px}.steps em{font-style:normal;font-size:13px;color:var(--t2);text-align:right}.steps .ok em{color:var(--teal)}.steps .no em{color:var(--bad)}
 #bStop{width:100%;height:52px;background:#c8322b;border-color:#c8322b;color:#fff;font-size:16px;margin-bottom:8px}
 </style>
 </head>
@@ -54,9 +54,8 @@ details{margin:14px 0}summary{color:var(--t2);font-size:14px;cursor:pointer;padd
 <ol>
  <li><b>원두 없이</b>, 로스터 옆에서 해 주세요. HiBean은 완전히 닫아요</li>
  <li>기기 다이얼은 팬과 화력 모두 <b>0</b>으로 두고 <b>로스터 연결</b>을 눌러요</li>
- <li>아래 버튼을 <b>1번부터 차례로</b> 눌러요. 결과가 나온 다음 넘어가요</li>
- <li>화력은 20으로 10초만 켜졌다가 저절로 꺼져요. 이상하면 <b>화력 끄기</b>를 누르고, 안 되면 기기 다이얼로 0까지 내려 주세요</li>
- <li>다 했으면 <b>결과 복사</b>를 눌러 붙여 주세요</li>
+ <li><b>가</b>와 <b>나</b>를 차례로 눌러 소리를 들어 봐요. 20초 뒤 저절로 꺼져요</li>
+ <li>어느 쪽이 <b>기기 배출만큼 셌는지</b> 메모에 적고 <b>결과 복사</b>를 눌러 붙여 주세요</li>
 </ol>
 <div class="card"><div class="k">받은 신호</div><div class="big"><b id="cnt">0</b><span class="st" id="st">연결 전</span></div><div class="st" id="last" style="word-break:break-all"></div></div>
 <div class="row"><button class="main" id="bCon">로스터 연결</button></div>
@@ -66,7 +65,7 @@ details{margin:14px 0}summary{color:var(--t2);font-size:14px;cursor:pointer;padd
 <div class="card">
  <div class="k">쓰는 로스터</div>
  <input id="model" maxlength="60" value="Buu 4.0" autocomplete="off" aria-label="쓰는 로스터">
- <textarea id="memo" maxlength="300" placeholder="연결을 끊었을 때 팬이 계속 돌았는지, 이상했던 점" aria-label="메모"></textarea>
+ <textarea id="memo" maxlength="300" placeholder="가와 나 중 기기 배출만큼 센 쪽, 이상했던 점" aria-label="메모"></textarea>
 </div>
 <div class="row"><button class="main" id="bSend">결과 보내기</button><button id="bCopy">결과 복사</button><button id="bSave">파일로 저장</button></div>
 <div class="st" id="sendSt">보내는 것: 기기 이름 · 로스터 · 메모 · 받은 신호 · 브라우저 종류. 내 이름이나 위치는 안 보내요.</div>
@@ -110,7 +109,7 @@ async function connect(){
         if(p.notify||p.indicate)try{c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;onData(cid.slice(0,8),new Uint8Array(v.buffer,v.byteOffset,v.byteLength));});await c.startNotifications();subs++;}catch(e){note('    알림 못 켬: '+e.message);}}}
     if(d.gatt.connected){$('bCon').textContent='끊기';
       if(!list.length){st('연결됐는데 아는 통로가 없어요. 이대로 결과 보내기를 눌러 주세요','bad');note('아는 서비스 없음');}
-      else{if(rx)hello();st(rx?'연결됐어요. 1번부터 눌러 보세요':subs?'연결됐어요. 신호를 기다리는 중이에요':'연결됐는데 신호 통로가 없어요. 결과를 보내 주세요','on');}}
+      else{if(rx)hello();st(rx?'연결됐어요. 가부터 눌러 보세요':subs?'연결됐어요. 신호를 기다리는 중이에요':'연결됐는데 신호 통로가 없어요. 결과를 보내 주세요','on');}}
   }catch(e){if(e&&e.name==='NotFoundError'&&step==='기기 고르기')toast('고르지 않고 닫았어요');
     else{st(step+'에서 멈췄어요. 이대로 결과 보내기를 눌러 주세요','bad');note(`오류(${step}): ${e&&e.name} ${e&&e.message}`);try{dev.gatt.disconnect();}catch(_){}}}
   $('bCon').disabled=false;
@@ -130,19 +129,26 @@ const cool=()=>tel.heat===0&&tel.a<45&&tel.b<45,STEPS=[
  {n:'3. 화력 20 (10초)',c:()=>heatC(20),k:'heat',v:20,ok:()=>tel.fan>=70&&tel.a<60&&tel.b<60,no:'팬이 70 이상이고 60℃ 아래일 때만 켜져요'},
  {n:'4. 팬 100',c:()=>fanC(100),more:['PID;OFF','OT1;0'],k:'fan',v:100,ok:()=>tel.heat===0,no:'화력이 0일 때만 돼요'},
  {n:'5. 팬 40으로 두고 연결 끊기',c:()=>fanC(40),k:'fan',v:40,ok:cool,no:'화력이 0이고 45℃ 아래로 식은 다음에 돼요',end:1},
- {n:'6. 팬 끄기 (다시 연결한 뒤)',c:()=>fanC(0),k:'fan',v:0,ok:cool,no:'화력이 0이고 45℃ 아래로 식은 다음에 돼요'}];
+ {n:'6. 팬 끄기 (다시 연결한 뒤)',c:()=>fanC(0),k:'fan',v:0,ok:cool,no:'화력이 0이고 45℃ 아래로 식은 다음에 돼요'},
+ {n:'가. HiBean 배출 그대로 (20초)',seq:[[0,'DCFAN;100'],[780,'PID;OFF'],[2050,'OT1;0'],[2680,'OT1;0'],[20000,'DCFAN;0']],k:'fan',ok:()=>tel.heat===0&&tel.fan===0,no:'팬과 화력이 모두 0일 때만 돼요'},
+ {n:'나. 팬 100만 (20초)',seq:[[0,'DCFAN;100'],[20000,'DCFAN;0']],k:'fan',ok:()=>tel.heat===0&&tel.fan===0,no:'팬과 화력이 모두 0일 때만 돼요'}];
+// 정해진 간격 그대로 보냄(간격은 HiBean 자동화 배출 기록에서)
+async function play(i,s){const c=rx,b=busy={i,s,seq:1,t:now()},t0=now();res(i,'하는 중');say('소리를 들어 보세요. 20초 뒤 저절로 꺼져요');able();
+  for(const [ms,m] of s.seq){await new Promise(r=>setTimeout(r,Math.max(0,ms-(now()-t0)*1000)));if(busy!==b||rx!==c)return;try{await write(m);}catch(e){busy=null;res(i,'못 보냄','no');say('못 보냈어요. 기기 다이얼로 팬을 0까지 내려 주세요','bad');able();return;}}
+  if(busy===b){busy=null;res(i,'끝났어요','ok');mark('결과: '+s.n+' 끝');say('끝났어요. 기기 배출만큼 셌나요?','on');able();}}
 $('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" disabled><span>${s.n}</span><em></em></button>`).join('');
 const btn=i=>$('steps').children[i],res=(i,m,c)=>{btn(i).className=c||'';btn(i).lastChild.textContent=m;};
 function able(){const on=!!rx&&fresh();for(let i=0;i<STEPS.length;i++)btn(i).disabled=!on||!!busy;}
 $('steps').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;const i=+b.dataset.i,s=STEPS[i];if(!rx||!fresh()){say('신호가 들어오지 않아 보내지 않았어요','bad');return;}
   if(s.ok&&!s.ok()){say(s.no,'bad');return;}
+  if(s.seq){play(i,s);return;}
   const c=s.c();busy={i,s,c,t:now(),from:tel[s.k]};res(i,'확인 중');able();say(`${c} 보냄 (지금 ${tel[s.k]})`);
   if(s.k==='heat'){heatOn=now();offTry=0;}
   try{await write(c);for(const m of s.more||[])await write(m);}catch(x){res(i,'못 보냄','no');note('보내기 실패: '+x.message);busy=null;if(s.k==='heat')heatOff('보내기 실패');able();}};
 $('bStop').onclick=()=>{offTry=0;heatOff('직접 누름');say('화력 끄기를 보냈어요');};
 function watch(){   // 값이 올 때마다 + 1초마다
   if(tel){
-    if(busy){const s=busy.s,v=tel[s.k],i=busy.i;if(Math.abs(v-s.v)<=1&&tel.t>busy.t){res(i,busy.from===s.v?'원래 그 값이었어요':`${s.v}까지 갔어요 (${(tel.t-busy.t).toFixed(0)}초)`,'ok');mark(`결과: ${busy.c} → ${v}`);busy=null;say('알아들었어요','on');if(s.end)setTimeout(()=>{mark('일부러 끊음');say('끊었어요. 팬이 계속 도는지, 멈추는지 보고 메모에 적어 주세요');try{dev.gatt.disconnect();}catch(_){}},1500);}
+    if(busy&&!busy.seq){const s=busy.s,v=tel[s.k],i=busy.i;if(Math.abs(v-s.v)<=1&&tel.t>busy.t){res(i,busy.from===s.v?'원래 그 값이었어요':`${s.v}까지 갔어요 (${(tel.t-busy.t).toFixed(0)}초)`,'ok');mark(`결과: ${busy.c} → ${v}`);busy=null;say('알아들었어요','on');if(s.end)setTimeout(()=>{mark('일부러 끊음');say('끊었어요. 팬이 계속 도는지, 멈추는지 보고 메모에 적어 주세요');try{dev.gatt.disconnect();}catch(_){}},1500);}
       else if(now()-busy.t>30||s.k==='heat'&&now()-busy.t>8){res(i,`${v}에서 그대로예요`,'no');mark(`결과: ${busy.c} → ${v} (안 바뀜)`);busy=null;say('반응이 없어요. 이대로 결과를 보내 주세요','bad');if(s.k==='heat')heatOff('반응 없음');}}
     if(heatOn){if(now()-heatOn>10)heatOff('10초 지남');else if(!fresh())heatOff('신호 없음');else if(tel.fan<60)heatOff('팬 약함');else if(tel.a>90||tel.b>90)heatOff('뜨거움');else if(tel.heat>25)heatOff('화력이 시킨 것보다 높음');}
     else if(!heatOn&&offAt&&tel.heat>0&&tel.t>offAt+3&&rx){if(offTry<4)heatOff('아직 '+tel.heat);say('화력이 안 꺼져요. 기기 다이얼로 0까지 내려 주세요','bad');}
