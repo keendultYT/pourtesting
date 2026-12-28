@@ -128,9 +128,11 @@ const cool=()=>tel.heat===0&&tel.a<45&&tel.b<45,STEPS=[
  {n:'1. 팬 60',c:()=>fanC(60),k:'fan',v:60},
  {n:'2. 팬 80',c:()=>fanC(80),k:'fan',v:80},
  {n:'3. 화력 20 (10초)',c:()=>heatC(20),k:'heat',v:20,ok:()=>tel.fan>=70&&tel.a<60&&tel.b<60,no:'팬이 70 이상이고 60℃ 아래일 때만 켜져요'},
- {n:'4. 배출 (팬 100)',c:()=>fanC(100),more:['PID;OFF','OT1;0'],k:'fan',v:100,ok:()=>tel.heat===0,no:'화력이 0일 때만 돼요'},
+ {n:'4. 배출 (15초 동안 100까지)',c:()=>'PID;OFF',more:['OT1;0'],ramp:15,k:'fan',v:100,ok:()=>tel.heat===0,no:'화력이 0일 때만 돼요'},
  {n:'5. 팬 40으로 두고 연결 끊기',c:()=>fanC(40),k:'fan',v:40,ok:cool,no:'화력이 0이고 45℃ 아래로 식은 다음에 돼요',end:1},
  {n:'6. 팬 끄기 (다시 연결한 뒤)',c:()=>fanC(0),k:'fan',v:0,ok:cool,no:'화력이 0이고 45℃ 아래로 식은 다음에 돼요'}];
+// 기기의 배출 버튼처럼: 지금 팬에서 100까지 15초 동안 고르게
+async function ramp(sec){const from=tel.fan,t=now(),c=rx;let last=from;while(rx&&rx===c&&last<100){const v=Math.min(100,Math.round(from+(100-from)*(now()-t)/sec));if(v>last){last=v;try{await write(fanC(v));}catch(e){return;}}await new Promise(r=>setTimeout(r,500));}}
 $('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" disabled><span>${s.n}</span><em></em></button>`).join('');
 const btn=i=>$('steps').children[i],res=(i,m,c)=>{btn(i).className=c||'';btn(i).lastChild.textContent=m;};
 function able(){const on=!!rx&&fresh();for(let i=0;i<STEPS.length;i++)btn(i).disabled=!on||!!busy;}
@@ -138,11 +140,11 @@ $('steps').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)retu
   if(s.ok&&!s.ok()){say(s.no,'bad');return;}
   const c=s.c();busy={i,s,c,t:now(),from:tel[s.k]};res(i,'확인 중');able();say(`${c} 보냄 (지금 ${tel[s.k]})`);
   if(s.k==='heat'){heatOn=now();offTry=0;}
-  try{await write(c);for(const m of s.more||[])await write(m);}catch(x){res(i,'못 보냄','no');note('보내기 실패: '+x.message);busy=null;if(s.k==='heat')heatOff('보내기 실패');able();}};
+  try{await write(c);for(const m of s.more||[])await write(m);if(s.ramp)ramp(s.ramp);}catch(x){res(i,'못 보냄','no');note('보내기 실패: '+x.message);busy=null;if(s.k==='heat')heatOff('보내기 실패');able();}};
 $('bStop').onclick=()=>{offTry=0;heatOff('직접 누름');say('화력 끄기를 보냈어요');};
 function watch(){   // 값이 올 때마다 + 1초마다
   if(tel){
-    if(busy){const s=busy.s,v=tel[s.k],i=busy.i;if(Math.abs(v-s.v)<=1&&tel.t>busy.t){res(i,busy.from===s.v?'원래 그 값이었어요':`${s.v}까지 갔어요 (${(tel.t-busy.t).toFixed(0)}초)`,'ok');mark(`결과: ${busy.c} → ${v}`);busy=null;say('알아들었어요','on');if(s.end)setTimeout(()=>{mark('일부러 끊음');say('끊었어요. 팬이 계속 도는지, 멈추는지 보고 메모에 적어 주세요');try{dev.gatt.disconnect();}catch(_){}},1500);}
+    if(busy){const s=busy.s,v=tel[s.k],i=busy.i;if(Math.abs(v-s.v)<=(s.ramp?0:1)&&tel.t>busy.t){res(i,busy.from===s.v?'원래 그 값이었어요':`${s.v}까지 갔어요 (${(tel.t-busy.t).toFixed(0)}초)`,'ok');mark(`결과: ${busy.c} → ${v}`);busy=null;say(s.ramp?'배출까지 됐어요. 기기 배출 버튼과 같았는지 메모에 적어 주세요':'알아들었어요','on');if(s.end)setTimeout(()=>{mark('일부러 끊음');say('끊었어요. 팬이 계속 도는지, 멈추는지 보고 메모에 적어 주세요');try{dev.gatt.disconnect();}catch(_){}},1500);}
       else if(now()-busy.t>30||s.k==='heat'&&now()-busy.t>8){res(i,`${v}에서 그대로예요`,'no');mark(`결과: ${busy.c} → ${v} (안 바뀜)`);busy=null;say('반응이 없어요. 이대로 결과를 보내 주세요','bad');if(s.k==='heat')heatOff('반응 없음');}}
     if(heatOn){if(now()-heatOn>10)heatOff('10초 지남');else if(!fresh())heatOff('신호 없음');else if(tel.fan<60)heatOff('팬 약함');else if(tel.a>90||tel.b>90)heatOff('뜨거움');else if(tel.heat>25)heatOff('화력이 시킨 것보다 높음');}
     else if(!heatOn&&offAt&&tel.heat>0&&tel.t>offAt+3&&rx){if(offTry<4)heatOff('아직 '+tel.heat);say('화력이 안 꺼져요. 기기 다이얼로 0까지 내려 주세요','bad');}
