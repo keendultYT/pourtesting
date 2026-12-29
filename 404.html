@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* 짧은 주소 /r/번호 — 없는 경로라 404.html(이 파일 사본)로 열림 · 글꼴·링크가 사이트 처음 기준으로 잡히게 base를 둠 */
-(function(){var m=location.pathname.match(/^(.*\/)r\/([a-z0-9]{8,20})\/?$/);if(m)document.write('<base href="'+m[1]+'">');window.__rid=m?m[2]:'';window.__miss=!m&&!/\/r(\.html)?$/.test(location.pathname);})();
+(function(){var m=location.pathname.match(/^(.*\/)r\/([a-z0-9]{8,20})\/?$/);if(m)document.write('<base href="'+m[1]+'">');window.__rid=m?m[2]:'';var s=location.pathname.match(/^(.*\/)s\/([A-Za-z0-9]{6})\/?$/);window.__cup=s?s[2].toUpperCase():'';if(s)document.write('<base href="'+s[1]+'"><script src="s.js" defer><\/script>');window.__miss=!m&&!s&&!/\/r(\.html)?$/.test(location.pathname);})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pour 추출 기록</title>
@@ -60,6 +60,7 @@ td.n{color:var(--t2)}
 <main id="m"><p class="msg">기록을 불러오는 중…</p></main>
 <script>
 (function(){
+  if(window.__cup)return;   // /s/코드 는 s.js가 그림
   const API='https://pour-community.keendult.workers.dev';
   const q=new URLSearchParams(location.search),w=q.get('w')||'',id=q.get('id')||window.__rid||'';   // 짧은 주소 r.html?id=… (w는 예전 주소)
   const beta=/^beta\./.test(location.hostname)||q.get('b')==='1';
