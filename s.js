@@ -21,15 +21,15 @@
     else pl.L.forEach(s=>o+=path(s.q,q=>Y(q[1]),s.by===1?'var(--flow)':'var(--t1)','stroke-dasharray=".1 6"'));
     return`<svg viewBox="0 0 ${w} ${H}" role="img" aria-label="${S.length?'추출 곡선':'프로파일 곡선'}">${o}</svg>`}
   function tell(p){let v=0;return p[4].map(s=>{const[sec,from,to,by]=s,u=by===1?'mL/s':'bar';let x;if(by===2)x=`${sh(s[8])}g 붓기, ${sh(to)}mL/s`;else if(to<0)x=`도달한 유량 유지, ${sh(sec)}초`;else{const a=from<0?v:from;x=(a===to?`${sh(to)}${u} 유지`:`${sh(a)} → ${sh(to)}${u}`)+`, ${sh(sec)}초`;v=to}
-    const c=by===2?[]:[[5,'커피','g 이상'],[8,'넣은 물','mL 이상'],[9,'압력','bar 이상'],[10,'압력','bar 이하'],[11,'유량','mL/s 이상'],[12,'유량','mL/s 이하']].filter(c=>s[c[0]]>0).map(c=>`${c[1]} ${sh(s[c[0]])}${c[2]}`);return x+(c.length?`. ${c.join(' 또는 ')}이면 다음`:'')})}
+    const c=by===2?[]:[[5,'추출량','g 이상'],[8,'넣은 물','mL 이상'],[9,'압력','bar 이상'],[10,'압력','bar 이하'],[11,'유량','mL/s 이상'],[12,'유량','mL/s 이하']].filter(c=>s[c[0]]>0).map(c=>`${c[1]} ${sh(s[c[0]])}${c[2]}`);return x+(c.length?`. ${c.join(' 또는 ')}이면 다음`:'')})}
   function draw(d){
     const p=d.prof,shot=d.kind==='shot',title=d.took?`${d.name} · ${Math.round(d.took)}초부터 레버`:d.name,g=d.grams>.5?d.grams:0,day=d.day?d.day.split('-').map(Number):0;document.title=`${title} · 더블블룸`;
-    const six=shot?[[n1(d.dose),'원두(g)'],[g?n1(g):'–',d.drip?'부은 물(g)':'커피(g)'],[g?'1:'+n1(g/d.dose):'–','비율'],[Math.round(d.sec),'시간(초)'],...(d.tds?[[n1(d.tds),'TDS(%)'],...(g&&!d.drip?[[n1(g*d.tds/d.dose),'수율(%)']]:[])]:[])]:[[sh(p[1]),'원두(g)'],[p[3]>0?sh(p[3]):'–',p[4].some(s=>s[3]===2)?'물(g)':'커피(g)'],[sh(p[2])+'°','온도'],[p[4].length,'단계']];
+    const six=shot?[[n1(d.dose),'원두(g)'],[g?n1(g):'–',d.drip?'부은 물(g)':'추출량(g)'],[g?'1:'+n1(g/d.dose):'–','비율'],[Math.round(d.sec),'시간(초)'],...(d.tds?[[n1(d.tds),'TDS(%)'],...(g&&!d.drip?[[n1(g*d.tds/d.dose),'수율(%)']]:[])]:[])]:[[sh(p[1]),'원두(g)'],[p[3]>0?sh(p[3]):'–',p[4].some(s=>s[3]===2)?'물(g)':'추출량(g)'],[sh(p[2])+'°','온도'],[p[4].length,'단계']];
     if(!shot&&p[4].some(s=>s[3]===2))six[1][0]=sh(p[4].reduce((a,s)=>a+s[8],0));
     const put=()=>{const el=document.getElementById('g');if(el)el.innerHTML=chart(d,Math.max(280,el.clientWidth))};
     m.innerHTML=`<div class="top">${LOGO}<span class="when">${day?`${day[0]}.${day[1]}.${day[2]}`:'레시피'}</span></div><h1>${esc(title)}</h1><p class="by">${shot?esc(d.bean||'에스프레소 기록'):'프리머스 레시피'}</p>
       <div class="card"><div class="six${six.length===4?' four':''}">${six.map(a=>`<div><b>${esc(a[0])}</b><span>${a[1]}</span></div>`).join('')}</div></div>
-      ${!shot&&p[4].every(s=>s[3]===2)?'':`<div class="card"><div id="g"></div><div class="leg">${shot?`${d.drip?'':'<span><i class="p1"></i>압력(bar)</span>'}<span><i></i>${d.drip?'부은 물(g)':'커피(g)'}</span><span><i class="f1"></i>유량(mL/s)</span>`:'<span><i class="d1"></i>계획</span>'}</div></div>`}
+      ${!shot&&p[4].every(s=>s[3]===2)?'':`<div class="card"><div id="g"></div><div class="leg">${shot?`${d.drip?'':'<span><i class="p1"></i>압력(bar)</span>'}<span><i></i>${d.drip?'부은 물(g)':'추출량(g)'}</span><span><i class="f1"></i>유량(mL/s)</span>`:'<span><i class="d1"></i>계획</span>'}</div></div>`}
       ${shot?`<div class="card rows">${row('머신','프리머스 KD360X')}${row('분쇄도',d.grind)}${row('온도',sh(d.temp)+'°')}${row('최고 압력',d.drip?'':n1(d.peak)+'bar')}${row('맛',d.star?'★'.repeat(d.star)+'☆'.repeat(5-d.star):'')}${row('메모',d.memo)}</div>`:''}
       ${p?`<div class="card"><h2>프리머스에서 똑같이 내리기</h2><p class="p">더블블룸의 프리머스 화면, 프로파일에서 '코드로 가져오기'에 넣으세요.</p><p class="code">${esc(code)}</p><ol>${tell(p).map((t,i)=>`<li><i>${i+1}</i>${esc(t)}</li>`).join('')}</ol></div>`:''}
       <p class="foot">더블블룸으로 남긴 ${shot?'추출 기록':'레시피'}</p>`;put();addEventListener('resize',put)}
